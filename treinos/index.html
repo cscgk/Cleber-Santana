@@ -1,1 +1,123 @@
-
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treinos — Guarda-Redes</title>
+<style>
+:root{--navy:#142b43;--blue:#1769aa;--blue2:#0e4f83;--bg:#f4f6f9;--white:#fff;--ink:#172333;--muted:#697586;--line:#e3e8ef;--soft:#eaf3fb;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px max(20px,calc((100% - 980px)/2))}
+header .brand{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#b9c9d8;font-weight:700}
+header h1{font-size:27px;margin:3px 0 0}
+main{max-width:980px;margin:25px auto;padding:0 18px}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+button:hover{background:var(--blue2)}button.secondary{background:#e8eef5;color:#263b50}button.secondary:hover{background:#dbe5ef}button.danger{background:#fff0ee;color:var(--red)}button.danger:hover{background:#ffe0dc}
+.home-title{font-size:21px;margin:0 0 15px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.category-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;min-height:112px;text-align:left;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.category-card:hover{background:#fafdff;border-color:#a9cbe7;color:var(--blue2)}
+.category-card .name{font-size:17px}.category-card .sub{font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+.category-card .arrow{font-size:23px;color:var(--blue)}
+.topline{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.back{background:#e8eef5;color:#263b50}
+h2{font-size:21px;margin:0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+input[type=search],input[type=text],input[type=date],select,textarea{width:100%;border:1px solid #d5dce5;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid #b7d7f0;border-color:var(--blue)}
+.search{flex:1;min-width:190px}
+.list{display:grid;gap:12px}
+.training{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.training-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.training h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--muted);margin-top:3px}
+.pse-pill{background:#edf4fa;color:#174e78;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.description{white-space:pre-wrap;margin:12px 0 0;font-size:14px;color:#394657}
+.fileline{font-size:13px;color:var(--muted);margin-top:10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.actions button{font-size:12px;padding:8px 10px}
+.empty{padding:30px 16px;border:1px dashed #cbd4df;border-radius:12px;background:#fff;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);margin-bottom:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:15px}
+.panel h3{font-size:16px;margin:0 0 14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.field.full{grid-column:1/-1}
+textarea{min-height:105px;resize:vertical}
+.pse-row{display:flex;align-items:center;gap:12px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.pse-value{min-width:43px;text-align:center;background:var(--soft);color:var(--blue2);padding:7px;border-radius:8px;font-weight:800}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.helper{font-size:12px;color:var(--muted);margin-top:5px}
+#notice{position:fixed;bottom:18px;right:18px;background:#17324d;color:#fff;padding:11px 15px;border-radius:9px;display:none;box-shadow:0 5px 20px #0002;max-width:calc(100% - 36px)}
+footer{max-width:980px;margin:22px auto 28px;padding:0 18px;color:var(--muted);font-size:12px}
+@media(max-width:620px){.category-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.training-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="brand">Biblioteca pessoal</div><h1>Treinos de Guarda-Redes</h1></header>
+<main>
+<section id="home">
+  <h2 class="home-title">Treinos</h2>
+  <div class="category-grid" id="categoryGrid"></div>
+</section>
+<section id="categoryPage" hidden>
+  <div class="topline"><button class="back" id="backHome">← Voltar</button><h2 id="categoryTitle"></h2></div>
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="Pesquisar nesta categoria...">
+    <button id="newTraining">+ Novo treino</button>
+  </div>
+  <div id="trainingList" class="list"></div>
+</section>
+<section id="editorPage" hidden>
+  <div class="topline"><button class="back" id="backCategory">← Voltar</button><h2 id="editorTitle">Novo treino</h2></div>
+  <form class="panel" id="trainingForm">
+    <div class="form-grid">
+      <div class="field full"><label for="trainingName">Nome do treino</label><input id="trainingName" type="text" placeholder="Ex.: Saída a cruzamentos — progressão" required></div>
+      <div class="field"><label for="trainingDate">Data</label><input id="trainingDate" type="date"></div>
+      <div class="field"><label for="trainingPdf">PDF do treino</label><input id="trainingPdf" type="file" accept=".pdf,application/pdf"><div class="helper" id="pdfStatus">Podes adicionar um PDF ou guardar apenas as observações.</div></div>
+      <div class="field full"><label for="trainingDescription">Descrição / O que achei do treino</label><textarea id="trainingDescription" placeholder="O que correu bem? O que devo corrigir? Vale a pena repetir? Que alterações faria?"></textarea></div>
+      <div class="field full"><label for="trainingPse">PSE do treinador — carga atribuída ao treino</label><div class="pse-row"><input id="trainingPse" type="range" min="1" max="10" step="1" value="5"><span class="pse-value" id="pseValue">5/10</span></div><div class="helper">Regista aqui a tua avaliação da carga, depois de considerares as respostas dos guarda-redes.</div></div>
+    </div>
+    <div class="form-actions"><button type="submit">Guardar treino</button><button type="button" class="secondary" id="cancelEdit">Cancelar</button></div>
+  </form>
+</section>
+</main>
+<footer>Os teus registos e PDFs são guardados neste navegador e neste dispositivo. Exporta uma cópia de segurança regularmente.</footer>
+<div id="notice" role="status"></div>
+<script>
+const DB='gk_training_library',STORE='trainings';
+const categories=[
+ {id:'bola-aerea',name:'Bola aérea',desc:'Treinos de bolas aéreas'},
+ {id:'passe-distribuicao',name:'Passe / Distribuição',desc:'Treinos de passe e distribuição'},
+ {id:'reacao',name:'Reação',desc:'Treinos de reação'},
+ {id:'queda',name:'Queda',desc:'Treinos de queda'}
+];
+let db,currentCategory=null,editingId=null,records=[];
+const $=id=>document.getElementById(id);
+function notify(s){const n=$('notice');n.textContent=s;n.style.display='block';setTimeout(()=>n.style.display='none',2600)}
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function getAll(){return new Promise((resolve,reject)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(x){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(x);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+function remove(id){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function catName(id){return categories.find(c=>c.id===id)?.name||'Treino'}
+function show(page){$('home').hidden=page!=='home';$('categoryPage').hidden=page!=='category';$('editorPage').hidden=page!=='editor'}
+function renderHome(){$('categoryGrid').innerHTML='';categories.forEach(c=>{let count=records.filter(r=>r.category===c.id).length;let b=document.createElement('button');b.className='category-card';b.innerHTML='<div><div class="name">'+esc(c.name)+'</div><div class="sub">'+count+' treino(s) guardado(s)</div></div><span class="arrow">›</span>';b.onclick=()=>openCategory(c.id);$('categoryGrid').append(b)})}
+function openCategory(id){currentCategory=id;$('categoryTitle').textContent=catName(id);$('search').value='';renderList();show('category')}
+function renderList(){let q=$('search').value.trim().toLowerCase();let arr=records.filter(r=>r.category===currentCategory&&(!q||(r.name+' '+r.description).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);let root=$('trainingList');root.innerHTML='';if(!arr.length){root.innerHTML='<div class="empty"><strong>Ainda não tens treinos nesta categoria.</strong>Adiciona o primeiro treino para começares o teu registo.</div>';return}
+arr.forEach(r=>{let el=document.createElement('article');el.className='training';let date=r.date?new Date(r.date+'T12:00:00').toLocaleDateString('pt-PT'):'Sem data';el.innerHTML='<div class="training-head"><div><h3>'+esc(r.name)+'</h3><div class="meta">'+date+'</div></div><span class="pse-pill">PSE '+r.pse+'/10</span></div>'+(r.description?'<div class="description">'+esc(r.description)+'</div>':'')+(r.pdf?'<div class="fileline">📎 '+esc(r.pdf.name)+'</div>':'<div class="fileline">Sem PDF anexado</div>')+'<div class="actions">'+(r.pdf?'<button data-pdf="'+r.id+'">Abrir PDF</button>':'')+'<button class="secondary" data-edit="'+r.id+'">Editar</button><button class="danger" data-delete="'+r.id+'">Eliminar</button></div>';root.append(el)});
+root.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{let r=records.find(x=>x.id===b.dataset.pdf);let url=URL.createObjectURL(r.pdf.blob);let w=window.open(url,'_blank');if(!w)notify('Permite pop-ups para abrir o PDF.');setTimeout(()=>URL.revokeObjectURL(url),60000)});
+root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editTraining(b.dataset.edit));
+root.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Eliminar este registo e o PDF associado?')){await remove(b.dataset.delete);await refresh();renderList();notify('Treino eliminado.')}});
+}
+function newTraining(){editingId=null;$('editorTitle').textContent='Novo treino';$('trainingForm').reset();$('trainingDate').value=new Date().toISOString().slice(0,10);$('trainingPse').value=5;$('pseValue').textContent='5/10';$('trainingPdf').value='';$('pdfStatus').textContent='Podes adicionar um PDF ou guardar apenas as observações.';show('editor')}
+function editTraining(id){let r=records.find(x=>x.id===id);if(!r)return;editingId=id;$('editorTitle').textContent='Editar treino';$('trainingName').value=r.name;$('trainingDate').value=r.date||'';$('trainingDescription').value=r.description||'';$('trainingPse').value=r.pse||5;$('pseValue').textContent=($('trainingPse').value)+'/10';$('trainingPdf').value='';$('pdfStatus').textContent=r.pdf?'PDF atual: '+r.pdf.name+' (seleciona outro para substituir)':'Ainda sem PDF anexado.';show('editor')}
+$('trainingPse').oninput=()=>$('pseValue').textContent=$('trainingPse').value+'/10';
+$('backHome').onclick=()=>show('home');$('backCategory').onclick=()=>{renderList();show('category')};$('newTraining').onclick=newTraining;$('cancelEdit').onclick=()=>{renderList();show('category')};$('search').oninput=renderList;
+$('trainingForm').onsubmit=async e=>{e.preventDefault();let old=editingId?records.find(x=>x.id===editingId):null;let file=$('trainingPdf').files[0];if(file&&!file.name.toLowerCase().endsWith('.pdf'))return notify('Seleciona um ficheiro PDF.');let pdf=file?{name:file.name,blob:file}:old?.pdf||null;let rec={id:editingId||crypto.randomUUID(),category:currentCategory,name:$('trainingName').value.trim(),date:$('trainingDate').value,description:$('trainingDescription').value.trim(),pse:Number($('trainingPse').value),pdf,created:old?.created||Date.now()};await put(rec);await refresh();renderList();show('category');notify('Treino guardado com sucesso.')};
+async function refresh(){records=await getAll();renderHome()}
+(async()=>{try{db=await openDB();await refresh();show('home')}catch(e){alert('Não foi possível iniciar o armazenamento. Abre o ficheiro num Chrome ou Edge atualizado.')}})();
+</script>
+</body></html>
